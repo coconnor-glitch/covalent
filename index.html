@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Covalent (Molecular) Compound Naming Practice</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --ink:#e2e8f0; --muted:#94a3b8;
+    --accent:#34d399; --accent2:#22d3ee; --good:#22c55e; --bad:#f87171; --warn:#fbbf24;
+    --line:#334155;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#0b1220 0%,#0f172a 50%,#111827 100%);
+    color:var(--ink); min-height:100vh; padding:24px 16px 60px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  header h1{font-size:1.8rem;margin:0 0 4px;font-weight:800;letter-spacing:-.5px}
+  header p{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+  .levels{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .level{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;position:relative;transition:.2s;cursor:pointer;}
+  .level.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .level.locked{opacity:.5;cursor:not-allowed}
+  .level h3{margin:0 0 2px;font-size:.95rem}
+  .level small{color:var(--muted);font-size:.78rem}
+  .level .lockicon{position:absolute;top:12px;right:12px;font-size:.9rem}
+  .progressbar{height:6px;background:var(--panel2);border-radius:6px;margin-top:8px;overflow:hidden}
+  .progressbar > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:.4s}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:16px}
+  .promptlabel{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .question{font-size:2.4rem;font-weight:800;text-align:center;padding:18px 0;letter-spacing:.5px}
+  .question sub{font-size:.62em;font-weight:700}
+  .dirbadge{display:inline-block;background:var(--panel2);color:var(--accent);font-size:.72rem;font-weight:700;
+    padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:1px}
+  .answerrow{display:flex;gap:10px;margin-top:10px}
+  input[type=text]{flex:1;background:#0b1220;border:1.5px solid var(--line);color:var(--ink);font-size:1.15rem;
+    padding:14px 16px;border-radius:12px;outline:none;transition:.15s;font-family:inherit;}
+  input[type=text]:focus{border-color:var(--accent)}
+  input.correct{border-color:var(--good);background:rgba(34,197,94,.08)}
+  input.wrong{border-color:var(--bad);background:rgba(248,113,113,.08)}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-weight:700;transition:.15s}
+  .btn-primary{background:var(--accent);color:#04241a;padding:14px 22px;font-size:1.05rem}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{background:var(--panel2);color:var(--ink);padding:10px 16px;font-size:.9rem;border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:.98rem;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:rgba(34,197,94,.12);border:1px solid var(--good);color:#bbf7d0}
+  .feedback.no{background:rgba(248,113,113,.10);border:1px solid var(--bad);color:#fecaca}
+  .feedback.hint{background:rgba(52,211,153,.10);border:1px solid var(--accent);color:#a7f3d0}
+  .feedback b{color:#fff}
+  .feedback .ans{font-size:1.15rem;font-weight:800;color:#fff}
+  .feedback sub{font-size:.62em}
+
+  .example{background:var(--panel2);border:1px dashed var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.9rem}
+  .example b{color:var(--accent)}
+  .example code{background:#0b1220;padding:2px 7px;border-radius:6px;color:#fde68a;font-size:.95em}
+
+  .stats{display:flex;gap:16px;justify-content:center;color:var(--muted);font-size:.9rem;margin-top:6px}
+  .stats b{color:var(--ink)}
+  .streak{color:var(--warn)}
+
+  details.ref{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-top:8px}
+  details.ref summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:.95rem}
+  .reftables{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:16px}
+  .reftables h4{margin:8px 0 6px;color:var(--accent);font-size:.85rem;text-transform:uppercase;letter-spacing:1px}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  td{padding:4px 6px;border-bottom:1px solid var(--line)}
+  td:last-child{text-align:right;color:var(--muted)}
+  td sub{font-size:.7em}
+  .note{color:var(--muted);font-size:.82rem;padding-bottom:14px}
+  @media(max-width:640px){.reftables{grid-template-columns:1fr}.question{font-size:1.9rem}}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120%);
+    background:var(--good);color:#04240f;padding:14px 22px;border-radius:12px;font-weight:800;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.35s;z-index:50}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .namebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  .namebar label{color:var(--muted);font-size:.9rem;font-weight:700}
+  .namebar input{flex:1;min-width:180px;background:#0b1220;border:1.5px solid var(--line);color:var(--ink);
+    padding:10px 12px;border-radius:10px;font-size:.95rem;outline:none;font-family:inherit}
+  .namebar input:focus{border-color:var(--accent)}
+
+  .report{display:none;text-align:center;border:2px solid var(--good)}
+  .report.show{display:block}
+  .report-banner{color:var(--good);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:.85rem;margin-bottom:6px}
+  .report-name{font-size:1.8rem;font-weight:800;margin-bottom:2px}
+  .report-sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+  .report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .rstat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 8px}
+  .rstat span{display:block;font-size:1.7rem;font-weight:800;color:var(--accent)}
+  .rstat small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+  .report-levels{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;text-align:left}
+  .report-levels .rl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;display:flex;justify-content:space-between}
+  .report-code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .report-code b{color:var(--ink);letter-spacing:2px}
+  @media(max-width:640px){.report-grid{grid-template-columns:repeat(2,1fr)}}
+
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .wrap > *:not(#report), .namebar, .no-print, .toast, details.ref{display:none !important}
+    #report{display:block !important;border:2px solid #000;box-shadow:none;color:#000}
+    .report-banner,.report-name{color:#000}
+    .rstat{border:1px solid #000}.rstat span{color:#000}.rstat small{color:#333}
+    .report-levels .rl{border:1px solid #000}
+    .report-code b{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔬 Covalent (Molecular) Compound Naming Practice</h1>
+    <p>Two nonmetals share electrons — so we use Greek prefixes (mono, di, tri…) instead of charges. Work through three levels, with hints whenever you need them.</p>
+  </header>
+
+  <div class="levels" id="levels"></div>
+
+  <div class="example">
+    <b>How to type your answers:</b><br>
+    • <b>Names:</b> use prefixes and end the second element in “-ide”, e.g. <code>dinitrogen tetroxide</code> or <code>carbon dioxide</code>. The first element never takes “mono”. Spacing/capitalization are flexible.<br>
+    • <b>Formulas:</b> type numbers right after the element, e.g. <code>N2O4</code> or <code>CO2</code>. Capitalization matters (Co ≠ CO).
+  </div>
+
+  <div class="namebar">
+    <label for="studentName">Your name:</label>
+    <input type="text" id="studentName" placeholder="Type your name for the completion report" autocomplete="name">
+    <button class="btn-ghost" id="finishBtn">✓ Finish &amp; show my results</button>
+  </div>
+
+  <div class="card">
+    <div class="promptlabel" id="promptLabel">Name this compound</div>
+    <div class="question" id="question">—</div>
+    <div style="text-align:center"><span class="dirbadge" id="dirBadge"></span></div>
+    <div class="answerrow">
+      <input type="text" id="answer" placeholder="Type your answer…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn-primary" id="checkBtn">Check</button>
+    </div>
+    <div class="controls">
+      <button class="btn-ghost" id="hintBtn">💡 Hint</button>
+      <button class="btn-ghost" id="answerBtn">Show answer</button>
+      <button class="btn-ghost" id="skipBtn">Skip →</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="stats">
+      <span>Score: <b id="score">0</b></span>
+      <span>Attempts: <b id="attempts">0</b></span>
+      <span class="streak">🔥 Streak: <b id="streak">0</b></span>
+    </div>
+  </div>
+
+  <div class="card report" id="report">
+    <div class="report-banner">✓ Practice Completion Report</div>
+    <div class="report-name" id="rName">Student</div>
+    <div class="report-sub" id="rDate"></div>
+    <div class="report-grid">
+      <div class="rstat"><span id="rScore">0</span><small>Correct</small></div>
+      <div class="rstat"><span id="rAttempts">0</span><small>Attempts</small></div>
+      <div class="rstat"><span id="rAcc">0%</span><small>Accuracy</small></div>
+      <div class="rstat"><span id="rBest">0</span><small>Best streak</small></div>
+    </div>
+    <div class="report-levels" id="rLevels"></div>
+    <div class="report-code">Verification code: <b id="rCode">——</b></div>
+    <div class="controls no-print" style="justify-content:center">
+      <button class="btn-primary" id="printBtn">🖨 Print / Save as PDF</button>
+      <button class="btn-ghost" id="closeReport">← Back to practice</button>
+    </div>
+  </div>
+
+  <details class="ref">
+    <summary>📖 Prefix &amp; Element Reference (tap to open)</summary>
+    <div class="reftables" id="refTables"></div>
+    <div class="note" id="refNote"></div>
+  </details>
+</div>
+
+<div class="toast" id="toast">Level unlocked! 🎉</div>
+
+<script>
+/* ---------------- Element data ---------------- */
+const EL = {
+  H:{name:"hydrogen", ide:"hydride"}, C:{name:"carbon", ide:"carbide"},
+  N:{name:"nitrogen", ide:"nitride"}, O:{name:"oxygen", ide:"oxide"},
+  P:{name:"phosphorus", ide:"phosphide"}, S:{name:"sulfur", ide:"sulfide"},
+  Se:{name:"selenium", ide:"selenide"}, F:{name:"fluorine", ide:"fluoride"},
+  Cl:{name:"chlorine", ide:"chloride"}, Br:{name:"bromine", ide:"bromide"},
+  I:{name:"iodine", ide:"iodide"}, Si:{name:"silicon", ide:"silicide"}
+};
+const PRE = ["mono","di","tri","tetra","penta","hexa","hepta","octa","nona","deca"];
+
+// Curated real molecular compounds: [elemA, countA, elemB, countB, level]
+const COMPOUNDS = [
+  // Level 0 — mono / di
+  ["C",1,"O",1,0],["C",1,"O",2,0],["C",1,"S",2,0],["N",1,"O",1,0],["N",1,"O",2,0],
+  ["N",2,"O",1,0],["S",1,"O",2,0],["Si",1,"O",2,0],["O",1,"F",2,0],["S",1,"Cl",2,0],
+  ["Cl",2,"O",1,0],["I",1,"Cl",1,0],["Cl",1,"F",1,0],["Se",1,"O",2,0],
+  // Level 1 — tri / tetra / penta
+  ["S",1,"O",3,1],["N",1,"Cl",3,1],["N",1,"F",3,1],["P",1,"Cl",3,1],["P",1,"Cl",5,1],
+  ["P",1,"Br",3,1],["P",1,"F",5,1],["C",1,"Cl",4,1],["C",1,"F",4,1],["C",1,"Br",4,1],
+  ["Si",1,"Cl",4,1],["N",2,"O",3,1],["N",2,"O",4,1],["N",2,"O",5,1],["S",1,"F",4,1],
+  ["Cl",1,"F",3,1],["P",2,"O",5,1],["I",2,"O",5,1],["Br",1,"F",5,1],
+  // Level 2 — hexa … deca
+  ["S",1,"F",6,2],["Se",1,"F",6,2],["Cl",2,"O",7,2],["I",1,"F",7,2],
+  ["P",4,"O",10,2],["P",4,"O",6,2],["S",2,"F",10,2]
+];
+
+/* ---------------- Name / formula generation ---------------- */
+function subHTML(n){return n>1?"<sub>"+n+"</sub>":"";}
+function secondWord(prefix, ide){
+  // Drop a trailing a/o of the prefix only before "oxide"
+  if(ide==="oxide" && /[ao]$/.test(prefix)) prefix = prefix.slice(0,-1);
+  return prefix + ide;
+}
+function buildName(a,ca,b,cb){
+  const first = (ca>1 ? PRE[ca-1] : "") + EL[a].name;
+  const second = secondWord(PRE[cb-1], EL[b].ide);
+  return first + " " + second;
+}
+function buildFormulaHTML(a,ca,b,cb){ return a+subHTML(ca)+b+subHTML(cb); }
+function buildFormulaPlain(a,ca,b,cb){ return a+(ca>1?ca:"")+b+(cb>1?cb:""); }
+
+function buildCompound(level){
+  const pool = COMPOUNDS.filter(c=>c[4]===level);
+  const [a,ca,b,cb] = pool[Math.floor(Math.random()*pool.length)];
+  const name = buildName(a,ca,b,cb);
+  const formulaHTML = buildFormulaHTML(a,ca,b,cb);
+  const formulaPlain = buildFormulaPlain(a,ca,b,cb);
+  const firstWord = (ca>1?PRE[ca-1]:"")+EL[a].name;
+  const second = secondWord(PRE[cb-1], EL[b].ide);
+
+  // Hints
+  const hintsName = [
+    "This is a molecular compound (two nonmetals). Use Greek prefixes to show how many of each atom — never charges.",
+    (ca>1
+      ? "First element ("+EL[a].name+"): there are "+ca+", so add the prefix \""+PRE[ca-1]+"\" → \""+firstWord+"\"."
+      : "First element: just \""+EL[a].name+"\" — we never put \"mono\" on the first element."),
+    "Second element: prefix \""+PRE[cb-1]+"\" + the \"-ide\" name \""+EL[b].ide+"\" → \""+second+"\"."+
+      (EL[b].ide==="oxide"?" (Tip: drop the prefix's final a/o before \"oxide\" — e.g. tetra+oxide → tetroxide.)":""),
+    "Put it together: \u201C"+name+"\u201D."
+  ];
+  const hintsFormula = [
+    "Each Greek prefix is a subscript: mono=1, di=2, tri=3, tetra=4, penta=5, hexa=6, hepta=7, octa=8, nona=9, deca=10.",
+    "First element \""+EL[a].name+"\" → "+a+(ca>1?(" with subscript "+ca):" (no prefix means 1)")+".",
+    "Second element → "+b+" with subscript "+cb+".",
+    "Formula: "+formulaPlain+"."
+  ];
+
+  return {
+    name, formulaHTML, formulaPlain,
+    acceptNames:[normName(name)],
+    acceptFormulas:[normFormula(formulaPlain)],
+    hintsName, hintsFormula,
+    explainName:"Atoms: "+ca+" × "+a+" and "+cb+" × "+b+".",
+    explainFormula:"Prefixes → "+(ca>1?PRE[ca-1]:"(one) ")+a+" and "+PRE[cb-1]+" "+b+"."
+  };
+}
+
+/* ---------- Normalization & checking ---------- */
+function normName(s){
+  s = s.toLowerCase().replace(/\s+/g,"").trim();
+  s = s.replace(/sulph/g,"sulf");
+  // accept non-elided oxide spellings -> elided canonical
+  s = s.replace(/monooxide/g,"monoxide").replace(/tetraoxide/g,"tetroxide")
+       .replace(/pentaoxide/g,"pentoxide").replace(/hexaoxide/g,"hexoxide")
+       .replace(/heptaoxide/g,"heptoxide").replace(/octaoxide/g,"octoxide")
+       .replace(/nonaoxide/g,"nonoxide").replace(/decaoxide/g,"decoxide");
+  return s;
+}
+function normFormula(s){return s.replace(/\s+/g,"").trim();}
+function checkName(user,comp){return comp.acceptNames.includes(normName(user));}
+function checkFormula(user,comp){return comp.acceptFormulas.includes(normFormula(user));}
+
+/* ---------------- App state ---------------- */
+const LEVELS = [
+  {title:"Level 1 · Mono &amp; Di", sub:"1–2 atoms (CO, CO₂, N₂O)", need:5},
+  {title:"Level 2 · Tri–Penta", sub:"3–5 atoms (SO₃, PCl₅, N₂O₄)", need:6},
+  {title:"Level 3 · Hexa–Deca", sub:"6+ atoms (SF₆, P₄O₁₀)", need:6}
+];
+let state = {
+  level:0, unlocked:1, correctInLevel:[0,0,0],
+  score:0, attempts:0, streak:0, bestStreak:0,
+  comp:null, dir:"name", hints:[], hintIdx:0, wrongCount:0, solved:false
+};
+const $ = id=>document.getElementById(id);
+
+function renderLevels(){
+  const el=$("levels"); el.innerHTML="";
+  LEVELS.forEach((L,i)=>{
+    const locked=i>=state.unlocked;
+    const d=document.createElement("div");
+    d.className="level"+(i===state.level?" active":"")+(locked?" locked":"");
+    const pct=Math.min(100,Math.round(state.correctInLevel[i]/L.need*100));
+    d.innerHTML=`<div class="lockicon">${locked?"🔒":(state.correctInLevel[i]>=L.need?"✅":"")}</div>
+      <h3>${L.title}</h3><small>${L.sub}</small>
+      <div class="progressbar"><div style="width:${pct}%"></div></div>
+      <small style="display:block;margin-top:4px">${state.correctInLevel[i]}/${L.need} to advance</small>`;
+    if(!locked) d.onclick=()=>{state.level=i;renderLevels();newProblem();};
+    el.appendChild(d);
+  });
+}
+function newProblem(){
+  state.comp=buildCompound(state.level);
+  state.dir=Math.random()<0.5?"name":"formula";
+  state.hintIdx=0; state.wrongCount=0; state.solved=false;
+  state.hints = state.dir==="name"?state.comp.hintsName:state.comp.hintsFormula;
+  if(state.dir==="name"){
+    $("promptLabel").textContent="Name this compound (formula → name)";
+    $("question").innerHTML=state.comp.formulaHTML;
+    $("dirBadge").textContent="Type the NAME";
+    $("answer").placeholder="e.g. dinitrogen tetroxide";
+  }else{
+    $("promptLabel").textContent="Write the formula (name → formula)";
+    $("question").innerHTML=cap(state.comp.name);
+    $("dirBadge").textContent="Type the FORMULA";
+    $("answer").placeholder="e.g. N2O4";
+  }
+  const inp=$("answer"); inp.value=""; inp.className=""; inp.focus();
+  hideFeedback();
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function showFeedback(type,html){const f=$("feedback");f.className="feedback show "+type;f.innerHTML=html;}
+function hideFeedback(){$("feedback").className="feedback";}
+
+function doCheck(){
+  if(state.solved){newProblem();return;}
+  const user=$("answer").value.trim();
+  if(!user){$("answer").focus();return;}
+  state.attempts++; $("attempts").textContent=state.attempts;
+  const ok=state.dir==="name"?checkName(user,state.comp):checkFormula(user,state.comp);
+  if(ok){markSolved(true);}
+  else{
+    state.wrongCount++; state.streak=0; $("streak").textContent=0;
+    $("answer").className="wrong";
+    let extra="";
+    if(state.dir==="formula" && normFormula(user).toLowerCase()===normFormula(state.comp.formulaPlain).toLowerCase())
+      extra=" Check your <b>capitalization</b> — symbols are case-sensitive (e.g. Co vs CO).";
+    else if(state.wrongCount>=2) extra=" Try the 💡 Hint button for a step-by-step nudge.";
+    showFeedback("no","Not quite — give it another try."+extra);
+    if(state.wrongCount>=1) revealHint();
+  }
+}
+function markSolved(viaCorrect){
+  state.solved=true; $("answer").className="correct";
+  if(viaCorrect){
+    state.score++; $("score").textContent=state.score;
+    state.streak++; $("streak").textContent=state.streak;
+    if(state.streak>state.bestStreak) state.bestStreak=state.streak;
+    state.correctInLevel[state.level]++;
+    const L=LEVELS[state.level];
+    let msg="✅ <b>Correct!</b> The "+(state.dir==="name"?"name":"formula")+" is <span class='ans'>"+
+      (state.dir==="name"?cap(state.comp.name):state.comp.formulaHTML)+"</span>.";
+    if(state.correctInLevel[state.level]===L.need && state.unlocked<state.level+2 && state.level<2){
+      state.unlocked=state.level+2; showToast("Level "+(state.level+2)+" unlocked! 🎉");
+    }
+    msg+="<br><br>Press <b>Enter</b> or click <b>Next</b> for another.";
+    showFeedback("ok",msg);
+  }
+  renderLevels(); $("checkBtn").textContent="Next →";
+}
+function revealHint(){
+  if(state.solved) return;
+  if(state.hintIdx>=state.hints.length){showFeedback("hint","💡 That's all the hints — try the answer, or click <b>Show answer</b>.");return;}
+  const items=state.hints.slice(0,state.hintIdx+1).map((h,i)=>`<div style="margin:4px 0">${i+1}. ${h}</div>`).join("");
+  state.hintIdx++; showFeedback("hint","<b>Hints</b>"+items);
+}
+function showAnswer(){
+  state.streak=0; $("streak").textContent=0;
+  const ansHTML=state.dir==="name"?cap(state.comp.name):state.comp.formulaHTML;
+  showFeedback("no","The correct "+(state.dir==="name"?"name":"formula")+" is <span class='ans'>"+ansHTML+"</span>.<br>"+
+    (state.dir==="name"?state.comp.explainName:state.comp.explainFormula));
+  state.solved=true; $("answer").className=""; $("checkBtn").textContent="Next →";
+  renderLevels();
+}
+function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+
+/* ---------- Reference sheet ---------- */
+function renderRef(){
+  const preRows=PRE.map((p,i)=>`<tr><td>${i+1}</td><td>${p}-</td></tr>`).join("");
+  const ideRows=Object.keys(EL).map(k=>`<tr><td>${EL[k].name} (${k})</td><td>${EL[k].ide}</td></tr>`).join("");
+  $("refTables").innerHTML=
+    `<div><h4>Greek Prefixes</h4><table><tr><td><b>#</b></td><td><b>Prefix</b></td></tr>${preRows}</table></div>
+     <div><h4>Second-element "-ide" names</h4><table><tr><td><b>Element</b></td><td><b>-ide</b></td></tr>${ideRows}</table></div>`;
+  $("refNote").innerHTML="Rules: the first element keeps its plain name and never takes “mono”. The second element always takes a prefix (including “mono”) and ends in “-ide”. Drop the prefix's final “a” or “o” before “oxide” (tetra→tetr, penta→pent, mono→mon).";
+}
+
+/* ---------- Completion report ---------- */
+function makeCode(name){
+  const completed=state.correctInLevel.filter((c,i)=>c>=LEVELS[i].need).length;
+  const str="cov|"+name.toLowerCase().trim()+"|"+state.score+"|"+state.attempts+"|"+completed+"|"+state.bestStreak;
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+  return h.toString(36).toUpperCase().padStart(7,"0").slice(0,7);
+}
+function showReport(){
+  const name=($("studentName").value.trim())||"Student";
+  const acc=state.attempts?Math.round(state.score/state.attempts*100):0;
+  const now=new Date();
+  $("rName").textContent=name;
+  $("rDate").textContent=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+
+    " · "+now.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  $("rScore").textContent=state.score; $("rAttempts").textContent=state.attempts;
+  $("rAcc").textContent=acc+"%"; $("rBest").textContent=state.bestStreak;
+  $("rLevels").innerHTML=LEVELS.map((L,i)=>{
+    const done=state.correctInLevel[i]>=L.need;
+    return `<div class="rl"><span>${L.title}</span><span>${done?"✅ Completed":state.correctInLevel[i]+"/"+L.need+" correct"}</span></div>`;
+  }).join("");
+  $("rCode").textContent=makeCode(name);
+  $("report").classList.add("show"); $("report").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- Wire up ---------- */
+$("checkBtn").onclick=doCheck;
+$("finishBtn").onclick=showReport;
+$("printBtn").onclick=()=>window.print();
+$("closeReport").onclick=()=>{$("report").classList.remove("show");window.scrollTo({top:0,behavior:"smooth"});};
+$("hintBtn").onclick=revealHint;
+$("answerBtn").onclick=showAnswer;
+$("skipBtn").onclick=newProblem;
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")doCheck();});
+
+renderLevels(); renderRef(); newProblem();
+</script>
+</body>
+</html>
